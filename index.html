@@ -1,0 +1,1291 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolución de Problemas PAES M2 - Repaso Clase 20</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true
+        },
+        svg: {
+          fontCache: 'global'
+        },
+        chtml: {
+          displayAlign: 'left'
+        }
+      };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4f46e5; --primary-dark: #4338ca; --primary-light: #eef2ff;
+            --secondary-color: #64748b; --success-color: #10b981; --success-light: #ecfdf5;
+            --danger-color: #ef4444; --danger-light: #fef2f2; --warning-color: #f59e0b;
+            --light-bg: #f1f5f9; --border-color: #cbd5e1; --text-color: #1e293b;
+            --white: #ffffff; --progress-color-start: #4f46e5; --progress-color-end: #10b981;
+        }
+        @keyframes moveGradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        body {
+            font-family: 'Inter', sans-serif; display: flex; justify-content: center;
+            align-items: flex-start; min-height: 100vh;
+            background: linear-gradient(-45deg, #6d28d9, #4f46e5, #d946ef, #10b981);
+            background-size: 400% 400%; animation: moveGradient 20s ease infinite;
+            margin: 0; padding: 2em 1em;
+        }
+        .main-wrapper { width: 100%; max-width: 900px; position: relative; }
+        .card { background: var(--white); padding: 2.5em; border-radius: 16px; box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15); animation: fadeIn 0.5s ease-out; }
+        .hidden { display: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDownFade { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        #category-selection-screen h2 { font-size: 2em; color: var(--primary-color); text-align: center; margin-top: 0; margin-bottom: 0.5em; }
+        #category-selection-screen .subtitle { text-align: center; color: var(--secondary-color); margin-bottom: 2em; font-size: 1.1em; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+        #category-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5em; margin-bottom: 2.5em; }
+        .category-item { background-color: var(--white); border: 2px solid var(--border-color); border-radius: 12px; padding: 1.5em; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .category-item:hover:not(.completed) { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(79,70,229,0.1); border-color: var(--primary-color); }
+        .category-item h3 { margin: 0 0 0.5em 0; color: var(--primary-dark); font-size: 1.25em; }
+        .category-item p { margin: 0; color: var(--secondary-color); font-size: 0.95em; line-height: 1.5; }
+        .category-item.completed { border-color: var(--success-color); background-color: var(--success-light); cursor: default; }
+        .category-item.completed:hover { transform: none; box-shadow: none; }
+        .category-item.completed::before { content: '✔'; font-weight: bold; position: absolute; top: 1em; right: 1.2em; color: var(--success-color); font-size: 1.5em; }
+        .category-item .progress-info { margin-top: 1em; font-weight: bold; color: var(--success-color); }
+        #overall-progress-container { margin-top: 2em; text-align: center; border-top: 1px solid var(--border-color); padding-top: 2em;}
+        #overall-progress-container h3 { margin: 0 0 0.5em 0; color: var(--text-color); }
+        #overall-score { font-size: 1.2em; color: var(--secondary-color); }
+        #show-final-results-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--success-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; margin-top: 1em; }
+        #show-final-results-btn:hover { background-color: #059669; }
+
+        /* --- New Summary Card Styles --- */
+        #summary-container h2 { font-size: 1.8em; margin-top: 0; margin-bottom: 0.2em; color: var(--primary-color); }
+        #summary-container .subtitle { color: var(--secondary-color); margin-top: 0; margin-bottom: 2em; }
+        .summary-section { margin-bottom: 2.5em; }
+        .summary-section h3 { font-size: 1.2em; font-weight: 700; color: var(--text-color); margin-bottom: 1em; padding-bottom: 0.5em; border-bottom: 2px solid var(--primary-light); display: flex; align-items: center; gap: 0.75em; }
+        .summary-key-concepts { line-height: 1.7; color: #374151; }
+        .summary-key-concepts p, .summary-key-concepts ul, .summary-key-concepts ol { margin-bottom: 1em; }
+        .summary-key-concepts ul, .summary-key-concepts ol { padding-left: 20px; }
+        .summary-key-concepts strong { color: var(--primary-dark); }
+        .summary-key-concepts mjx-container[display="true"] { background-color: rgba(79, 70, 229, 0.05); padding: 1em; border-radius: 8px; margin: 1em 0; }
+        .summary-tips-list { list-style: none; padding: 0; }
+        .summary-tips-list li { display: flex; align-items: flex-start; gap: 1em; margin-bottom: 1em; background-color: var(--primary-light); padding: 1em; border-radius: 8px; }
+        .summary-tips-list li::before { content: '💡'; font-size: 1.2em; line-height: 1.5; }
+        #summary-continue-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--primary-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s; display: block; width: 100%; }
+        #summary-continue-btn:hover { background-color: var(--primary-dark); transform: scale(1.02); }
+
+        /* --- Main Quiz & Final Screen Styles --- */
+        #quiz-header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5em; }
+        #problem-header { color: var(--text-color); font-weight: 600; font-size: 1.1em; }
+        #score-counter { color: var(--success-color); font-weight: 600; font-size: 1em; background-color: var(--success-light); padding: 5px 10px; border-radius: 8px; }
+        #progress-container { width: 100%; background-color: #e2e8f0; border-radius: 10px; margin-bottom: 1.5em; height: 12px; overflow: hidden; }
+        #progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--progress-color-start), var(--progress-color-end)); border-radius: 10px; transition: width 0.6s cubic-bezier(0.4, 0.0, 0.2, 1); }
+        #question-container { font-size: 1.15em; line-height: 1.7; margin: 1em 0; color: var(--text-color); text-align: justify; }
+        #question-container table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+        #question-container th, #question-container td { border: 1px solid var(--border-color); padding: 12px; text-align: center; }
+        #question-container th { background-color: var(--light-bg); font-weight: 600; }
+        #graph-container, .option-graph-canvas-container { width: 100%; max-width: 450px; margin: 1.5em auto; border-radius: 8px; overflow: hidden; }
+        #graph-container svg, #graph-container img, .option-graph-canvas-container svg, .option-graph-canvas-container img {max-width: 100%; height: auto; display: block; margin: 0 auto; background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);}
+        #options-container { margin-top: 1.5em; display: flex; flex-direction: column; gap: 0.75em; }
+        .option-button { display: flex; align-items: center; gap: 1em; width: 100%; padding: 14px 18px; font-size: 1.05em; text-align: left; background-color: var(--white); border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.2s ease-in-out; }
+        .option-button:hover:not(.disabled) { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .option-button .label { font-weight: bold; color: var(--primary-color); }
+        .option-button .value { flex-grow: 1; }
+        .option-button.correct { border-color: var(--success-color); background-color: var(--success-light); }
+        .option-button.correct .label { color: var(--success-color); }
+        .option-button.incorrect { border-color: var(--danger-color); background-color: var(--danger-light); }
+        .option-button.incorrect .label { color: var(--danger-color); }
+        .option-button.disabled { cursor: not-allowed; }
+        .options-grid-with-graphs { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
+        .option-block-graph { padding: 1em; border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.2s ease-in-out; background-color: var(--white); }
+        .option-block-graph:hover:not(.disabled) { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .option-block-graph.correct { border-color: var(--success-color)!important; background-color: var(--success-light); }
+        .option-block-graph.incorrect { border-color: var(--danger-color)!important; background-color: var(--danger-light); }
+        .option-block-graph .label { font-size: 1.2em; font-weight: bold; margin-bottom: 0.5em; color: var(--primary-color); }
+        
+        #hints-container { margin-top: 1.5em; border-top: 1px dashed var(--border-color); padding-top: 1.5em; display: flex; flex-direction: column; gap: 0.5em; }
+        .hint-button { width: 100%; padding: 10px; background-color: var(--primary-light); border: 1px solid var(--primary-color); color: var(--primary-dark); border-radius: 8px; cursor: pointer; transition: background-color 0.2s; font-weight: 500; }
+        .hint-button:hover { background-color: #dbeafe; }
+        .hint-button:disabled { background-color: #e5e7eb; border-color: var(--border-color); color: var(--secondary-color); cursor: not-allowed; }
+        .hint-content { padding: 12px; background-color: #f3f4f6; border-radius: 8px; font-size: 0.95em; color: var(--text-color); animation: fadeIn 0.3s; }
+
+        #feedback-container { margin-top: 1.5em; padding: 1.2em; border-radius: 12px; display: none; animation: slideDownFade 0.4s ease-out; line-height: 1.7; text-align: justify; }
+        #feedback-container.correct { background-color: var(--success-light); border-left: 5px solid var(--success-color); }
+        #feedback-container.incorrect { background-color: var(--danger-light); border-left: 5px solid var(--danger-color); }
+        #feedback-title { display: flex; align-items: center; font-size: 1.2em; font-weight: 700; margin-bottom: 0.5em; }
+        #feedback-title svg { width: 24px; height: 24px; margin-right: 8px; }
+        #feedback-container.correct #feedback-title { color: var(--success-color); }
+        #feedback-container.incorrect #feedback-title { color: var(--danger-color); }
+        #navigation-container { display: flex; justify-content: flex-end; margin-top: 2em; }
+        #next-button, .nav-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--primary-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+        #next-button { visibility: hidden; opacity: 0; }
+        #next-button.visible { visibility: visible; opacity: 1; }
+        #next-button:hover, .nav-btn:hover { background-color: var(--primary-dark); }
+        #final-screen { text-align: center; animation: fadeIn 0.5s ease-out; }
+        #final-screen h2 { font-size: 2.2em; color: var(--primary-color); font-weight: 700; }
+        #final-screen p { font-size: 1.2em; }
+        .highlight { color: var(--primary-color); font-weight: 700; }
+        @media (max-width: 680px) { .options-grid-with-graphs { grid-template-columns: 1fr; } #category-list { grid-template-columns: 1fr; }}
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div id="category-selection-screen" class="card">
+            <h2>Resolución de Problemas PAES M2 - Repaso Clase 20</h2>
+            <p class="subtitle">Selecciona un tema para comenzar. Cada sección se enfoca en una habilidad clave. ¡Completa todas las secciones para demostrar tu maestría!</p>
+            <ul id="category-list"></ul>
+            <div id="overall-progress-container" class="hidden">
+                <h3>Progreso General</h3>
+                <p id="overall-score"></p>
+                <button id="show-final-results-btn" class="nav-btn hidden">Ver Resumen Final</button>
+            </div>
+        </div>
+
+        <div id="quiz-wrapper" class="hidden">
+            <div id="summary-container" class="card hidden">
+                <h2 id="summary-title"></h2>
+                <p class="subtitle">Prepárate para la siguiente sección.</p>
+
+                <div class="summary-section">
+                    <h3>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-book-open" style="color: var(--primary-dark);"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                      Conceptos Clave y Fórmulas
+                    </h3>
+                    <div id="summary-key-concepts" class="summary-key-concepts"></div>
+                </div>
+                
+                <div class="summary-section">
+                    <h3>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-zap" style="color: var(--warning-color);"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                      Consejos para esta Sección
+                    </h3>
+                    <ul id="summary-tips-list" class="summary-tips-list"></ul>
+                </div>
+                
+                <button id="summary-continue-btn">Comenzar Problemas</button>
+            </div>
+
+            <div id="quiz-container" class="hidden card">
+                <div id="progress-container"><div id="progress-bar"></div></div>
+                <div id="quiz-header-bar">
+                    <div id="problem-header"></div>
+                    <div id="score-counter"></div>
+                </div>
+                <div id="question-container"></div>
+                <div id="graph-container"></div>
+                <div id="options-container"></div>
+                <div id="hints-container"></div>
+                <div id="feedback-container"></div>
+                <div id="navigation-container"><button id="next-button">Siguiente →</button></div>
+            </div>
+
+            <div id="final-screen" class="hidden card">
+                <h2 id="final-title"></h2>
+                <p id="final-message"></p>
+                <p id="final-score" style="font-size: 2.5em; font-weight: bold; margin: 0.5em 0;"></p>
+                <p id="final-percentage" style="font-size: 1.5em;"></p>
+                <button id="back-to-menu-btn" class="nav-btn">Volver al Menú</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function renderMath() {
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        setTimeout(() => window.MathJax.typesetPromise(), 0);
+      }
+    }
+
+    function renderDiagram(diagram) {
+        if (!diagram) return '';
+        if (diagram.type === 'raster') {
+            return `<img src="${diagram.src}" alt="Diagrama" style="max-width: 100%; height: auto; display: block; margin: 0 auto; background: white; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;" />`;
+        }
+        return '';
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        const icons = {
+            check: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>`,
+            x: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
+        };
+        const summaries = {
+  "ai-cat-1763089029417-0": {
+    "title": "Eje: Geometría",
+    "key_concepts_html": "<p>Esta sección evalúa su comprensión de los conceptos geométricos fundamentales y su aplicación en la resolución de problemas. Se cubren temas como:</p><ul><li><strong>Área de figuras planas:</strong> Cálculo del área de triángulos (\\(A = \\frac{1}{2} \\cdot \\text{base} \\cdot \\text{altura}\\)) y hexágonos regulares (descomponiéndolos en 6 triángulos equiláteros, donde \\(A_{\\text{hexágono}} = 6 \\cdot \\frac{\\sqrt{3}}{4} L^2\\)).</li><li><strong>Homotecia:</strong> Transformación geométrica que escala una figura desde un centro. Aprenderá a identificar la razón de homotecia (\\(k\\)) y cómo afecta las coordenadas de los puntos. Una razón negativa indica inversión. La imagen de un punto \\((x,y)\\) con centro en el origen es \\((kx, ky)\\).</li><li><strong>Geometría Analítica:</strong> Cálculo de áreas de triángulos dados sus vértices, identificando si forman un triángulo rectángulo (lados paralelos a los ejes). Se utiliza la distancia entre puntos (\\( |x_2 - x_1| \\)) para determinar las longitudes.</li><li><strong>Teorema de Pitágoras:</strong> Aplicación de la fórmula \\(a^2 + b^2 = c^2\\) en contextos variados, como problemas de escaleras.</li><li><strong>Razones Trigonométricas:</strong> Uso de seno (\\(\\operatorname{sen}\\theta = \\text{Opuesto}/\\text{Hipotenusa}\\)), coseno (\\(\\cos\\theta = \\text{Adyacente}/\\text{Hipotenusa}\\)) y tangente (\\(\\tan\\theta = \\text{Opuesto}/\\text{Adyacente}\\)) en triángulos rectángulos para encontrar longitudes o ángulos. Es crucial identificar correctamente el cateto opuesto, adyacente y la hipotenusa respecto al ángulo de referencia.</li><li><strong>Unidades de Medida:</strong> Conversión de unidades (e.g., centímetros a metros) para asegurar la consistencia en los cálculos.</li><li><strong>Volumen de Prismas:</strong> Cálculo del volumen como el área de la base (sección transversal) por la altura (largo), con especial atención al cálculo de áreas compuestas o huecas.</li></ul><p>Recuerde siempre hacer un esquema y prestar atención a los detalles como los signos en las coordenadas y las condiciones de los problemas.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1763089029417-1": {
+    "title": "Eje: Álgebra y Funciones",
+    "key_concepts_html": "<p>Esta sección se centra en su habilidad para trabajar con vectores y resolver ecuaciones polinómicas, aplicando conceptos fundamentales del álgebra y las funciones.</p><ul><li><strong>Vectores en el Plano Cartesiano:</strong><br/><ul><li><strong>Identificación de Cuadrantes:</strong> Comprender la relación entre los signos de las componentes de un vector \\((x, y))\\) y el cuadrante en el que se encuentra (ej., segundo cuadrante: \\(x < 0\\), \\(y > 0\\)).</li><li><strong>Operaciones con Vectores:</strong> Suma, resta y multiplicación por un escalar. El vector desplazamiento de un punto \\(A(x_1, y_1))\\) a un punto \\(B(x_2, y_2))\\) se calcula como \\((x_2 - x_1, y_2 - y_1))\\).</li><li><strong>Aplicaciones:</strong> Resolver problemas de movimiento donde el desplazamiento resultante es la suma de vectores de esfuerzos individuales y fuerzas externas (como corrientes).</li></ul></li><li><strong>Ecuaciones Polinómicas:</strong><br/><ul><li><strong>Resolución por Factorización:</strong> Identificar y extraer factores comunes. Luego, aplicar la propiedad del producto cero para encontrar las soluciones.</li><li><strong>Factorización de Trinomios Cuadráticos:</strong> Resolver ecuaciones de la forma \\(ax^2 + bx + c = 0\\) buscando dos números que, al multiplicarse, den \\(c\\) y, al sumarse, den \\(b\\).</li></ul></li></ul><p>La clave es traducir la información del problema en expresiones algebraicas y aplicar las propiedades de los números reales y las operaciones vectoriales con precisión.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1763089029417-2": {
+    "title": "Eje: Probabilidad y Estadística",
+    "key_concepts_html": "<p>Esta sección evalúa su comprensión de conceptos clave en probabilidad y estadística, y su aplicación en la resolución de problemas.</p><ul><li><strong>Probabilidad Clásica:</strong> Cálculo de la probabilidad como el cociente entre el número de casos favorables y el número total de casos posibles (\\(P(E) = \\frac{\\text{Casos Favorables}}{\\text{Casos Totales}}\\\\)).</li><li><strong>Eventos Compuestos:</strong><br/><ul><li><strong>Condición \"Y\":</strong> Para eventos independientes o secuenciales, la probabilidad de que dos eventos ocurran simultáneamente es el producto de sus probabilidades (\\(P(A \\cap B) = P(A) \\cdot P(B)\\)).</li><li><strong>Extracciones Sin Reposición:</strong> Comprender cómo el espacio muestral y el número de casos favorables se reducen en cada extracción sucesiva, lo que lleva a probabilidades condicionales.</li></ul></li><li><strong>Medidas de Tendencia Central y Dispersión:</strong><br/><ul><li><strong>Mediana:</strong> Identificar la mediana en un conjunto de datos, especialmente en grupos combinados y a partir de diagramas de cajón.</li><li><strong>Varianza (\\(\\sigma^2\\)) y Desviación Estándar (\\(\\sigma\\)):</strong> Cálculo de estas medidas de dispersión. La varianza es el promedio de las desviaciones al cuadrado respecto al promedio. La desviación estándar es la raíz cuadrada de la varianza.</li><li><strong>Coeficiente de Variación (\\(Cv\\)):</strong> Definido como \\(\\sigma/\\bar{x}\\), donde \\(\\bar{x}\\) es el promedio.</li><li><strong>Propiedades de la Varianza:</strong> Comprender cómo sumar o restar una constante a todos los datos afecta (o no afecta) la varianza.</li></ul></li><li><strong>Combinatoria:</strong><br/><ul><li><strong>Combinaciones:</strong> Cálculo del número de maneras de elegir un grupo de \\(k\\) elementos de un total de \\(n\\) sin importar el orden (\\(C(n, k) = \\frac{n!}{k!(n-k)!}\\)). Esencial para problemas como torneos \"todos contra todos\".</li></ul></li></ul><p>La lectura cuidadosa de las condiciones del problema (ej., \"sin reposición\", \"independientes\", \"simultáneamente\") es fundamental para aplicar las fórmulas y conceptos correctos.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  }
+};
+        const allProblemsData = [
+  {
+    "text": "Se desea pintar en una pared una superficie de forma triangular, cuya altura es de \\(500\\,\\text{centímetros}\\) y cuya base es de \\(700\\,\\text{centímetros}\\). El encargado de realizar el pintado concluye que se necesitan dar tres manos de pintura para que quede bien el trabajo. Los tarros de pintura se venden en formatos de medio galón y un galón. Cada galón rinde \\(40\\,\\text{m}^2\\). ¿Cuántos tarros necesita como mínimo para pintar la superficie triangular y que quede bien?",
+    "options": [
+      {
+        "text": "Un tarro de medio galón."
+      },
+      {
+        "text": "Un tarro de un galón."
+      },
+      {
+        "text": "Tres tarros de un galón."
+      },
+      {
+        "text": "Un tarro de un galón y un tarro de medio galón."
+      }
+    ],
+    "correct": 3,
+    "explanation": "Primero, pasamos las medidas del triángulo de centímetros a metros para que coincidan con el rendimiento de la pintura. Altura: \\(500\\,\\text{cm} = 5\\,\\text{m}\\). Base: \\(700\\,\\text{cm} = 7\\,\\text{m}\\). El área de un triángulo es \\(( \\text{base} \\times \\text{altura} ) / 2\\). Área = \\((7\\,\\text{m} \\times 5\\,\\text{m}) / 2 = 17,5\\,\\text{m}^2\\). Se necesitan tres manos de pintura, por lo que el área total a cubrir es \\(17,5\\,\\text{m}^2 \\times 3 = 52,5\\,\\text{m}^2\\). Cada galón rinde \\(40\\,\\text{m}^2\\), por lo que se necesitan \\(52,5\\,\\text{m}^2 / 40\\,\\text{m}^2/\\text{galón} \\approx 1,31\\,\\text{galones}\\). Para cubrir esta cantidad, la combinación mínima es un tarro de un galón y un tarro de medio galón (\\(1 + 0,5 = 1,5\\,\\text{galones}\\)).",
+    "hints": [
+      "¿Qué pasos debes seguir para calcular el área total a pintar, considerando las unidades y las manos de pintura?",
+      "Recuerda la conversión de unidades \\(1\\,\\text{m} = 100\\,\\text{cm}\\) y la fórmula del área de un triángulo \\(A = \\frac{1}{2} \\cdot \\text{base} \\cdot \\text{altura}\\). No olvides multiplicar por el número de manos de pintura.",
+      "El área de una mano es \\( \\frac{1}{2} \\cdot 7\\,\\text{m} \\cdot 5\\,\\text{m} \\). El área total a pintar es \\( 3 \\times (\\text{esa área}) \\). Divide el total entre el rendimiento por galón (\\(40\\,\\text{m}^2/\\text{galón}\\)) para saber cuántos galones necesitas y luego elige la mejor combinación de tarros."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "35",
+    "internalId": "q-1763089029417-0.8125175389897394",
+    "id": "q-ai-cat-1763089029417-0-0"
+  },
+  {
+    "text": "En la figura adjunta se presenta el cuadrado ABCD, al que se le aplica una homotecia, obteniéndose el cuadrado APQR, donde \\(P(-2, 0)\\) es la imagen de \\(B(3, 0)\\). ¿Cuál de las siguientes afirmaciones es verdadera?",
+    "options": [
+      {
+        "text": "La homotecia aplicada al cuadrado ABCD es equivalente a una rotación de \\(180^\\circ\\) con respecto al centro de homotecia."
+      },
+      {
+        "text": "Si k es la razón de homotecia, entonces \\(0 < k < 1\\)."
+      },
+      {
+        "text": "Si k es la razón de homotecia y se considera el punto \\(D(0, y)\\), entonces las coordenadas de su imagen R son \\((0, ky))\\)."
+      },
+      {
+        "text": "La razón de homotecia k es \\(-3/2\\)."
+      }
+    ],
+    "correct": 2,
+    "explanation": "Dado que el punto original \\(B(3, 0)\\) y su imagen \\(P(-2, 0)\\) están sobre el eje \\(X\\), el centro de homotecia (O) también debe estar en el eje \\(X\\). Asumiendo que el centro es el origen \\(O(0,0)\\), la relación vectorial es \\(\\vec{OP} = k \\cdot \\vec{OB}\\). Sustituyendo, \\((-2, 0) = k \\cdot (3, 0))\\), lo que implica \\(-2 = 3k\\), entonces la razón de homotecia es \\(k = -2/3\\). Ahora evaluamos las afirmaciones: A) Una rotación de \\(180^\\circ\\) corresponde a \\(k=-1\\), no \\(-2/3\\). Falso. B) \\(k = -2/3\\) no está en el intervalo \\((0, 1))\\). Falso. C) Para una homotecia centrada en el origen, la imagen de un punto \\((x, y))\\) es \\((kx, ky))\\). Por lo tanto, la imagen de \\(D(0, y))\\) es \\(R(k \\cdot 0, k \\cdot y) = (0, ky))\\). Esta afirmación es verdadera y describe correctamente la regla de la homotecia centrada en el origen. D) La razón \\(k\\) es \\(-2/3\\), no \\(-3/2\\). Falso.",
+    "hints": [
+      "¿Qué relación existe entre un punto, su imagen y el centro de homotecia? ¿Cómo se define la razón de homotecia?",
+      "Si el centro de homotecia es el origen \\((0,0))\\), la relación entre un punto \\((x,y))\\) y su imagen \\((x',y'))\\) es \\((x',y') = (kx, ky))\\). Usa los puntos \\(B\\) y \\(P\\) para encontrar \\(k\\).",
+      "Con \\(B(3,0))\\) y \\(P(-2,0))\\), si el centro es \\((0,0))\\), entonces \\(-2 = k \\cdot 3\\). Calcula \\(k\\) y luego aplica la definición general de homotecia a la opción C."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "36",
+    "internalId": "q-1763089029417-0.3837889386987843",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1763089513595-yvy429fppmh-Screenshot_20251113_235928.png",
+      "filename": "Screenshot_20251113_235928.png"
+    },
+    "id": "q-ai-cat-1763089029417-0-1"
+  },
+  {
+    "text": "¿Cuál es el área del triángulo de vértices \\(A(p, 2p))\\), \\(B(p – 2, 2p))\\) y \\(C(p – 2, p))\\), con \\(p\\) un número real negativo?",
+    "options": [
+      {
+        "text": "\\((p-2)\\cdot 2p / 2\\)"
+      },
+      {
+        "text": "\\((p-2)\\cdot p / 2\\)"
+      },
+      {
+        "text": "\\((p – 2)\\cdot 2\\)"
+      },
+      {
+        "text": "\\(-2p\\)"
+      },
+      {
+        "text": "\\(-p\\)"
+      }
+    ],
+    "correct": 4,
+    "explanation": "Al analizar las coordenadas, observamos que los vértices \\(A(p, 2p))\\) y \\(B(p – 2, 2p))\\) tienen la misma coordenada \\(y\\) (\\(2p\\)), lo que significa que el lado \\(AB\\) es horizontal. Los vértices \\(B(p – 2, 2p))\\) y \\(C(p – 2, p))\\) tienen la misma coordenada \\(x\\) (\\(p-2\\)), lo que implica que el lado \\(BC\\) es vertical. Como \\(AB\\) es horizontal y \\(BC\\) es vertical, son perpendiculares, formando un triángulo rectángulo en \\(B\\). La longitud del cateto \\(AB\\) es la diferencia de las coordenadas \\(x\\): \\(|p - (p - 2)| = |2| = 2\\). La longitud del cateto \\(BC\\) es la diferencia de las coordenadas \\(y\\): \\(|2p - p| = |p|\\). Dado que \\(p\\) es un número real negativo, \\(|p| = -p\\). El área del triángulo es \\(( \\text{base} \\times \\text{altura} ) / 2\\). Sustituyendo, Área = \\((2 \\times (-p)) / 2 = -p\\).",
+    "hints": [
+      "¿Qué tipo de triángulo se forma si dos de sus lados son paralelos a los ejes coordenados? ¿Cómo se calcula el área de este tipo de triángulo?",
+      "Calcula las longitudes de los segmentos \\(AB\\) y \\(BC\\). Recuerda que la longitud es siempre positiva, por lo que debes usar el valor absoluto de la diferencia de coordenadas. Ten en cuenta que \\(p\\) es negativo.",
+      "La longitud de \\(AB\\) es \\( |p - (p-2)| \\). La longitud de \\(BC\\) es \\( |2p - p| \\). Dado que \\(p < 0\\), entonces \\(|p|\\) es igual a \\(-p\\). Aplica la fórmula del área del triángulo rectángulo."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "42",
+    "internalId": "q-1763089029417-0.6973250253622499",
+    "id": "q-ai-cat-1763089029417-0-2"
+  },
+  {
+    "text": "En la figura adjunta se representa a un triángulo rectángulo de modo que uno de sus vértices O coincide con el centro de una circunferencia con radio \\(6\\,\\text{cm}\\) y el otro vértice B está sobre la circunferencia. Se realiza el siguiente procedimiento para determinar la longitud de OA, cometiéndose un error: Paso 1: se plantea la ecuación \\(\\cos 60^\\circ = AB/OB\\). Paso 2: se reemplaza en la ecuación y se obtiene \\(1/2 = AB/6\\), lo cual equivale a \\(AB = 3\\). Paso 3: se aplica el teorema de Pitágoras, obteniéndose \\(9 + OA^2 = 36\\). Paso 4: se resuelve la ecuación para concluir que \\(OA\\) mide \\(\\sqrt{27}\\,\\text{cm}\\). ¿En cuál de los pasos se cometió el error?",
+    "options": [
+      {
+        "text": "En el Paso 1"
+      },
+      {
+        "text": "En el Paso 2"
+      },
+      {
+        "text": "En el Paso 3"
+      },
+      {
+        "text": "En el Paso 4"
+      }
+    ],
+    "correct": 0,
+    "explanation": "El triángulo es rectángulo en \\(A\\). El ángulo en \\(O\\) es de \\(60^\\circ\\). El lado \\(OB\\) es la hipotenusa (radio, \\(6\\,\\text{cm}\\)). El lado \\(OA\\) es el cateto adyacente al ángulo de \\(60^\\circ\\), y el lado \\(AB\\) es el cateto opuesto. La razón trigonométrica coseno se define como \\(\\cos(\\text{ángulo}) = \\text{Adyacente} / \\text{Hipotenusa}\\). En este caso, \\(\\cos 60^\\circ = OA / OB\\). Sin embargo, el Paso 1 plantea \\(\\cos 60^\\circ = AB / OB\\), lo cual corresponde a la definición del seno (\\(\\text{Opuesto} / \\text{Hipotenusa}\\)), no del coseno. Por lo tanto, el error fundamental se comete en el Paso 1 al usar una razón trigonométrica incorrecta para los lados identificados.",
+    "hints": [
+      "¿Cómo se definen las razones trigonométricas seno, coseno y tangente en un triángulo rectángulo? ¿Qué lado es el opuesto y cuál el adyacente al ángulo de \\(60^\\circ\\)?",
+      "Recuerda la mnemotecnia SOH-CAH-TOA. Identifica la hipotenusa, el cateto opuesto y el cateto adyacente con respecto al ángulo de \\(60^\\circ\\).",
+      "El lado \\(OB\\) es la hipotenusa. El lado \\(AB\\) es el cateto opuesto al ángulo de \\(60^\\circ\\). El lado \\(OA\\) es el cateto adyacente al ángulo de \\(60^\\circ\\). ¿Cuál razón trigonométrica relaciona el cateto opuesto con la hipotenusa?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "43",
+    "internalId": "q-1763089029417-0.013247452960687744",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1763089513595-yypctxae2r-Screenshot_20251114_000045.png",
+      "filename": "Screenshot_20251114_000045.png"
+    },
+    "id": "q-ai-cat-1763089029417-0-3"
+  },
+  {
+    "text": "Un aparato tiene un lente que magnifica el objeto, pero lo reproduce invertido, siendo la imagen una homotecia del objeto. El objeto en A tiene una longitud de \\(12\\,\\text{mm}\\) y su imagen homotética está en B, cuyo centro de homotecia es M. La distancia entre M y Q es \\(78\\,\\text{mm}\\). La siguiente figura es un esquema del aparato. ¿Cuál es la razón de homotecia?",
+    "options": [
+      {
+        "text": "-6"
+      },
+      {
+        "text": "-1/6"
+      },
+      {
+        "text": "1/6"
+      },
+      {
+        "text": "6"
+      }
+    ],
+    "correct": 0,
+    "explanation": "El objeto tiene una altura \\(h_o = 12\\,\\text{mm}\\) y está a una distancia \\(d_o = 5\\,\\text{mm}\\) del centro de homotecia \\(M\\). La imagen tiene altura \\(h_i\\) y está a una distancia \\(d_i\\) de \\(M\\). Los triángulos formados son semejantes, por lo que \\(\\frac{h_i}{h_o} = \\frac{d_i}{d_o}\\), es decir, \\(\\frac{h_i}{12} = \\frac{d_i}{5}\\), lo que implica \\(h_i = \\frac{12}{5} d_i\\). El punto \\(Q\\) de la imagen forma un triángulo rectángulo con \\(M\\) y el eje, donde la hipotenusa es la distancia \\(MQ = 78\\,\\text{mm}\\). Por el Teorema de Pitágoras, \\(d_i^2 + h_i^2 = 78^2\\). Sustituyendo \\(h_i\\): \\(d_i^2 + \\left(\\frac{12}{5} d_i\\right)^2 = 78^2\\). Esto es \\(d_i^2 + \\frac{144}{25} d_i^2 = 6084\\). Factorizando \\(d_i^2 \\left(1 + \\frac{144}{25}\\right) = 6084\\), obtenemos \\(d_i^2 \\left(\\frac{169}{25}\\right) = 6084\\). Tomando la raíz cuadrada, \\(d_i \\cdot \\frac{13}{5} = 78\\), por lo tanto \\(d_i = 78 \\cdot \\frac{5}{13} = 6 \\cdot 5 = 30\\,\\text{mm}\\). La razón de homotecia \\(k\\) es la relación entre la distancia de la imagen y la del objeto. Dado que la imagen es invertida, la razón es negativa: \\(k = -\\frac{d_i}{d_o} = -\\frac{30}{5} = -6\\).",
+    "hints": [
+      "¿Cómo se relaciona la distancia del objeto y la imagen al centro de homotecia con la razón de homotecia? ¿Qué significa que la imagen esté invertida en términos de la razón de homotecia?",
+      "Usa la semejanza de triángulos para establecer una relación entre \\(h_i, h_o, d_i, d_o\\). Luego, aplica el Teorema de Pitágoras al triángulo formado por \\(M\\), \\(Q\\) y el eje para encontrar \\(d_i\\).",
+      "Ya conoces \\(d_o = 5\\,\\text{mm}\\) y \\(h_o = 12\\,\\text{mm}\\). La relación de semejanza es \\(h_i = (12/5)d_i\\). La hipotenusa es \\(78\\,\\text{mm}\\), entonces \\(d_i^2 + h_i^2 = 78^2\\). Resuelve para \\(d_i\\), y luego calcula \\(k = -d_i/d_o\\)."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "33",
+    "internalId": "q-1763089029417-0.020189592893259722",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1763089513595-xcchro1nqga-Screenshot_20251114_000201.png",
+      "filename": "Screenshot_20251114_000201.png"
+    },
+    "id": "q-ai-cat-1763089029417-0-4"
+  },
+  {
+    "text": "El área \\(A\\), en \\(\\text{centímetros cuadrados}\\), de un hexágono regular de perímetro \\(P\\,\\text{cm}\\) se puede calcular como \\(A = P^2 \\cdot k\\). ¿Cuál es el valor de \\(k\\)?",
+    "options": [
+      {
+        "text": "\\(\\sqrt{3} / 24\\)"
+      },
+      {
+        "text": "1/12"
+      },
+      {
+        "text": "\\(\\sqrt{3} / 12\\)"
+      },
+      {
+        "text": "\\(\\sqrt{3} / 6\\)"
+      }
+    ],
+    "correct": 0,
+    "explanation": "Un hexágono regular tiene 6 lados iguales. Si el lado mide \\(L\\), el perímetro \\(P = 6L\\), por lo tanto \\(L = P/6\\). El área de un hexágono regular se compone de 6 triángulos equiláteros de lado \\(L\\). El área de un triángulo equilátero es \\((L^2 \\cdot \\sqrt{3}) / 4\\). Así, el área total del hexágono es \\(A = 6 \\cdot (L^2 \\cdot \\sqrt{3}) / 4 = (3 \\cdot L^2 \\cdot \\sqrt{3}) / 2\\). Sustituyendo \\(L = P/6\\) en la fórmula del área: \\(A = \\frac{3\\sqrt{3}}{2} \\cdot \\left(\\frac{P}{6}\\right)^2 = \\frac{3\\sqrt{3}}{2} \\cdot \\frac{P^2}{36} = \\frac{3\\sqrt{3} P^2}{72}\\). Simplificando la fracción, obtenemos \\(A = \\frac{\\sqrt{3} P^2}{24}\\). Comparando con la fórmula dada \\(A = P^2 \\cdot k\\), el valor de \\(k\\) es \\(\\sqrt{3} / 24\\).",
+    "hints": [
+      "¿Cómo se relaciona el perímetro de un hexágono regular con la longitud de su lado? ¿Cómo se puede descomponer un hexágono regular para calcular su área?",
+      "Expresa la longitud del lado \\(L\\) en términos del perímetro \\(P\\). Recuerda que un hexágono regular se puede dividir en 6 triángulos equiláteros. Utiliza la fórmula del área de un triángulo equilátero: \\(A_{eq} = \\frac{\\sqrt{3}}{4} L^2\\).",
+      "Si \\(P = 6L\\), entonces \\(L = P/6\\). El área del hexágono es \\(6 \\cdot \\frac{\\sqrt{3}}{4} L^2\\). Sustituye \\(L\\) por \\(P/6\\) y simplifica la expresión resultante para encontrar el valor de \\(k\\) en \\(A = P^2 k\\)."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "35",
+    "internalId": "q-1763089029417-0.19227430204843643",
+    "id": "q-ai-cat-1763089029417-0-5"
+  },
+  {
+    "text": "Considera un perfil de aluminio de largo \\(L\\,\\text{milímetros}\\), hecho con aluminio de grosor constante \\(T\\,\\text{milímetros}\\), tal que al realizarle un corte transversal se obtienen las siguientes medidas: Si se requiere conocer la cantidad de aluminio necesaria para confeccionar uno de estos perfiles, ¿cuál de las siguientes expresiones representa esta cantidad, en \\(\\text{mm}^3\\)?",
+    "options": [
+      {
+        "text": "\\((2T(A + B) – 4T^2)L\\)"
+      },
+      {
+        "text": "\\((2T(A + B) + 4T^2)L\\)"
+      },
+      {
+        "text": "\\(TL(2A + B - T)\\)"
+      },
+      {
+        "text": "\\(2TL(A + B)\\)"
+      }
+    ],
+    "correct": 0,
+    "explanation": "El volumen del perfil de aluminio se calcula como el área de la sección transversal multiplicada por el largo \\(L\\). El área de la sección transversal es el área del rectángulo exterior menos el área del hueco interior. El área exterior es \\(A \\cdot B\\). Para las dimensiones del hueco interior, se debe restar el grosor \\(T\\) de cada lado, es decir, dos veces el grosor para cada dimensión. Así, el ancho interior es \\((A - 2T))\\) y el alto interior es \\((B - 2T))\\). El área interior es \\((A - 2T)(B - 2T) = AB - 2AT - 2BT + 4T^2\\). El área del aluminio es Área_Exterior - Área_Interior \\( = AB - (AB - 2AT - 2BT + 4T^2) = 2AT + 2BT - 4T^2\\). Factorizando, esta área es \\(2T(A + B) - 4T^2\\). Finalmente, el volumen total es \\((2T(A + B) - 4T^2)L\\).",
+    "hints": [
+      "¿Cómo se calcula el volumen de un objeto con una sección transversal uniforme? ¿Cómo se calcula el área de una figura hueca?",
+      "El volumen es el área de la sección transversal multiplicada por el largo \\(L\\). Calcula el área de la sección transversal restando el área del hueco interior del área total del rectángulo exterior. Ten cuidado con cómo el grosor \\(T\\) afecta las dimensiones internas.",
+      "El área exterior es \\(A \\cdot B\\). Las dimensiones del hueco interior son \\((A - 2T))\\) y \\((B - 2T))\\). Calcula el área del hueco y réstala del área exterior. Luego, multiplica el resultado por \\(L\\). No olvides factorizar para coincidir con las opciones."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "37",
+    "internalId": "q-1763089029417-0.6223335839720913",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1763089513595-pwfwq1kw1mo-Screenshot_20251114_000249.png",
+      "filename": "Screenshot_20251114_000249.png"
+    },
+    "id": "q-ai-cat-1763089029417-0-6"
+  },
+  {
+    "text": "En la figura adjunta se representa una escalera de \\(5\\,\\text{metros}\\) de largo que está afirmada en una pared perpendicular al suelo. Si la base de la escalera se mueve \\(n\\,\\text{metros}\\) en el sentido de la flecha, ¿cuál de las siguientes expresiones representa la altura hasta donde queda apoyada la escalera en la pared?",
+    "options": [
+      {
+        "text": "\\(\\sqrt{25 - (3 + n)^2 }\\,\\text{metros}\\)"
+      },
+      {
+        "text": "\\(\\sqrt{25 + (3 + n)^2 }\\,\\text{metros}\\)"
+      },
+      {
+        "text": "\\(\\sqrt{25 + 3^2 + n^2 }\\,\\text{metros}\\)"
+      },
+      {
+        "text": "\\(\\sqrt{25 - 3^2 – n^2 }\\,\\text{metros}\\)"
+      }
+    ],
+    "correct": 0,
+    "explanation": "La escalera, la pared y el suelo forman un triángulo rectángulo. La longitud de la escalera, \\(5\\,\\text{m}\\), es la hipotenusa y es constante. La base inicial de la escalera es \\(3\\,\\text{m}\\). Si la base se mueve \\(n\\,\\text{metros}\\) alejándose de la pared, la nueva base será \\((3 + n)\\,\\text{m}\\). Sea \\(h\\) la nueva altura que alcanza la escalera en la pared. Aplicando el Teorema de Pitágoras: \\((\\text{base})^2 + (\\text{altura})^2 = (\\text{hipotenusa})^2\\). Sustituyendo, \\((3 + n)^2 + h^2 = 5^2\\). Para despejar \\(h\\): \\(h^2 = 5^2 - (3 + n)^2\\). Por lo tanto, \\(h = \\sqrt{25 - (3 + n)^2}\\,\\text{metros}\\).",
+    "hints": [
+      "¿Qué teorema fundamental de la geometría se aplica a los triángulos rectángulos? ¿Cuáles son los lados de este triángulo en el contexto del problema?",
+      "Identifica la hipotenusa (largo de la escalera) y cómo la base del triángulo cambia con \\(n\\). Luego, usa el Teorema de Pitágoras para relacionar la base, la altura y la hipotenusa.",
+      "La hipotenusa es \\(5\\). La nueva base es \\((3 + n))\\). Sea \\(h\\) la altura. La ecuación es \\((3+n)^2 + h^2 = 5^2\\). Despeja \\(h\\) de esta ecuación."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "38",
+    "internalId": "q-1763089029417-0.17954526327017173",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1763089513595-86mo8ulvb7p-Screenshot_20251114_000309.png",
+      "filename": "Screenshot_20251114_000309.png"
+    },
+    "id": "q-ai-cat-1763089029417-0-7"
+  },
+  {
+    "text": "Una escalera de \\(3\\,\\text{m}\\) de largo está apoyada en un muro vertical, formando con él un ángulo de \\(37^\\circ\\). Si la distancia entre el pie de la escalera y el muro es de \\(x\\,\\text{m}\\), ¿cuál de las siguientes igualdades es verdadera?",
+    "options": [
+      {
+        "text": "\\(\\cos 37^\\circ = 3/x\\)"
+      },
+      {
+        "text": "\\(\\operatorname{sen} 37^\\circ = x/3\\)"
+      },
+      {
+        "text": "\\(\\tan 37^\\circ = x/3\\)"
+      },
+      {
+        "text": "\\(\\tan 37^\\circ = 3/x\\)"
+      }
+    ],
+    "correct": 1,
+    "explanation": "Dibujamos el triángulo rectángulo formado por la escalera, el muro y el suelo. La escalera es la hipotenusa y mide \\(3\\,\\text{m}\\). La distancia \\(x\\) entre el pie de la escalera y el muro es el cateto opuesto al ángulo de \\(37^\\circ\\) (que está entre la escalera y el muro). Para relacionar el cateto opuesto y la hipotenusa, usamos la función seno (SOH: \\(\\text{Seno} = \\text{Opuesto} / \\text{Hipotenusa}\\)). Por lo tanto, \\(\\operatorname{sen} 37^\\circ = x / 3\\).",
+    "hints": [
+      "¿Cómo se identifican los catetos opuesto y adyacente, y la hipotenusa, respecto a un ángulo dado en un triángulo rectángulo?",
+      "Dibuja el triángulo y etiqueta el ángulo de \\(37^\\circ\\). Identifica qué lado es \\(x\\) (distancia al muro) y qué lado es \\(3\\,\\text{m}\\) (largo de la escalera) en relación con ese ángulo.",
+      "El lado \\(x\\) es el cateto opuesto al ángulo de \\(37^\\circ\\). La longitud de \\(3\\,\\text{m}\\) es la hipotenusa. ¿Qué razón trigonométrica relaciona el cateto opuesto con la hipotenusa?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "41",
+    "internalId": "q-1763089029417-0.0310151098624587",
+    "id": "q-ai-cat-1763089029417-0-8"
+  },
+  {
+    "text": "Julieta compró un espejo con forma de hexágono regular, el cual está inscrito en una base circular de \\(40\\,\\text{cm}\\) de diámetro, tal como se representa en la siguiente figura. ¿Cuál es el área de la base de madera que debe cubrir Julieta con el mosaico de cerámicas, en \\(\\text{cm}^2\\)?",
+    "options": [
+      {
+        "text": "\\(400\\pi – 600\\sqrt{3}\\)"
+      },
+      {
+        "text": "\\(400\\pi – 100\\sqrt{3}\\)"
+      },
+      {
+        "text": "\\(1600\\pi – 1200\\sqrt{3}\\)"
+      },
+      {
+        "text": "\\(1600\\pi – 600\\sqrt{3}\\)"
+      }
+    ],
+    "correct": 0,
+    "explanation": "El área a cubrir con mosaico es el área del círculo (base de madera) menos el área del hexágono regular (espejo). El círculo tiene un diámetro de \\(40\\,\\text{cm}\\), por lo que su radio es \\(R = 20\\,\\text{cm}\\). El área del círculo es \\(A_{\\text{círculo}} = \\pi R^2 = \\pi (20)^2 = 400\\pi\\,\\text{cm}^2\\). Para un hexágono regular inscrito en un círculo, la longitud del lado del hexágono \\(L\\) es igual al radio del círculo, así que \\(L = 20\\,\\text{cm}\\). Un hexágono regular se compone de 6 triángulos equiláteros de lado \\(L\\). El área de un triángulo equilátero es \\(A_{\\text{triángulo}} = \\frac{L^2 \\sqrt{3}}{4} = \\frac{20^2 \\sqrt{3}}{4} = \\frac{400\\sqrt{3}}{4} = 100\\sqrt{3}\\,\\text{cm}^2\\). El área del hexágono es \\(A_{\\text{hexágono}} = 6 \\cdot A_{\\text{triángulo}} = 6 \\cdot 100\\sqrt{3} = 600\\sqrt{3}\\,\\text{cm}^2\\). Finalmente, el área del mosaico es \\(A_{\\text{mosaico}} = A_{\\text{círculo}} - A_{\\text{hexágono}} = (400\\pi - 600\\sqrt{3})\\,\\text{cm}^2\\).",
+    "hints": [
+      "¿Cómo se calcula el área de la región entre dos figuras? ¿Qué relación especial existe entre el lado de un hexágono regular inscrito y el radio de la circunferencia?",
+      "Calcula el área del círculo usando su radio. Luego, determina el lado del hexágono regular a partir del radio del círculo. Usa la fórmula del área de un hexágono regular (o de 6 triángulos equiláteros) para encontrar su área.",
+      "El radio del círculo es la mitad del diámetro. Si el diámetro es \\(40\\,\\text{cm}\\), entonces \\(R = 20\\,\\text{cm}\\). El lado del hexágono es igual al radio. El área del círculo es \\(\\pi R^2\\). El área del hexágono es \\(6 \\cdot \\frac{L^2 \\sqrt{3}}{4}\\). Resta las dos áreas."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "35",
+    "internalId": "q-1763089029417-0.08625561991504549",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1763089513595-75k6r9ma476-Screenshot_20251114_000358.png",
+      "filename": "Screenshot_20251114_000358.png"
+    },
+    "id": "q-ai-cat-1763089029417-0-9"
+  },
+  {
+    "text": "Considera los números reales a y b distintos de cero y c un número real negativo. Si el vector (a, b) está en el segundo cuadrante del plano cartesiano, ¿cuál de las siguientes afirmaciones es siempre verdadera?",
+    "options": [
+      {
+        "text": "El vector \\((a + c, b + c))\\) está en el tercer cuadrante."
+      },
+      {
+        "text": "El vector \\((a – c, b))\\) está en el segundo cuadrante."
+      },
+      {
+        "text": "El vector \\(c(a, b))\\) está en el primer cuadrante."
+      },
+      {
+        "text": "El vector \\((a, -cb))\\) está en el tercer cuadrante."
+      },
+      {
+        "text": "El vector \\((b, a + c))\\) está en el cuarto cuadrante."
+      }
+    ],
+    "correct": 4,
+    "explanation": "Dado que el vector \\((a, b))\\) está en el segundo cuadrante, se deduce que \\(a < 0\\) y \\(b > 0\\). El enunciado también establece que \\(c < 0\\). Analicemos cada opción: A) En \\((a+c, b+c))\\), \\(a+c\\) es negativo (negativo + negativo). Sin embargo, \\(b+c\\) (positivo + negativo) es indeterminado, por lo que no se puede asegurar el tercer cuadrante. B) En \\((a-c, b))\\), \\(a-c\\) es \\(a + (-c))\\). Como \\(c < 0\\), \\(-c > 0\\). La suma de un negativo (\\(a\\)) y un positivo (\\(-c\\)) es indeterminada. \\(b\\) es positivo. No se puede asegurar el segundo cuadrante. C) Para \\(c(a,b) = (ca, cb))\\), \\(ca\\) es \\((negativo) \\times (negativo) = positivo\\). \\(cb\\) es \\((negativo) \\times (positivo) = negativo\\). El vector \\((+, -))\\) está en el cuarto cuadrante. La afirmación es falsa. D) Para \\((a, -cb))\\), \\(a\\) es negativo. \\(-cb\\) es \\(-\\left((negativo) \\times (positivo)\\right) = - (negativo) = positivo\\). El vector \\((-, +))\\) está en el segundo cuadrante. La afirmación es falsa. E) Para \\((b, a+c))\\), \\(b\\) es positivo. \\(a+c\\) es \\( (negativo) + (negativo) = negativo\\). El vector \\((+, -))\\) está en el **cuarto cuadrante**. Esta afirmación es **siempre verdadera**.",
+    "hints": [
+      "¿Cuáles son los signos de las coordenadas \\(x\\) y \\(y\\) en cada uno de los cuatro cuadrantes del plano cartesiano? ¿Cómo afecta la multiplicación por un escalar negativo a un vector?",
+      "Primero, establece los signos de \\(a\\), \\(b\\) y \\(c\\). Luego, para cada opción, determina el signo de cada componente del vector resultante. Recuerda las reglas de los signos para la suma y multiplicación de números positivos y negativos.",
+      "Sabemos que \\(a < 0\\), \\(b > 0\\), y \\(c < 0\\). Por ejemplo, para la opción E) \\((b, a+c))\\): ¿Cuál es el signo de \\(b\\)? ¿Cuál es el signo de \\(a+c\\)? Esto te indicará el cuadrante."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "38",
+    "internalId": "q-1763089029417-0.40822601882493714",
+    "id": "q-ai-cat-1763089029417-1-0"
+  },
+  {
+    "text": "Una nutria está intentando cruzar un río desde el punto A hasta llegar a su madriguera en el otro lado del río en el punto B. Sin embargo, la corriente del río la desplaza constantemente en la dirección que indica la figura adjunta. Si la corriente del río desplazará a la nutria según el vector \\(\\vec{v}(r, 0))\\), con \\(r > 0\\), ¿cuál de los siguientes vectores indica la dirección que debe tomar la nutria desde el punto A para llegar a su madriguera?",
+    "options": [
+      {
+        "text": "\\(\\vec{q} = (-4-r, -4))\\)"
+      },
+      {
+        "text": "\\(\\vec{m} = (-4, -4-r))\\)"
+      },
+      {
+        "text": "\\(\\vec{n} = (-4, -4))\\)"
+      },
+      {
+        "text": "\\(\\vec{s} = (-4-r, -4-r))\\)"
+      }
+    ],
+    "correct": 0,
+    "explanation": "Sea \\(\\vec{S}\\) el vector de nado de la nutria (la dirección que debe tomar), y \\(\\vec{V}\\) el vector de la corriente, \\(\\vec{V} = (r, 0))\\). El vector resultante del desplazamiento de la nutria, \\(\\vec{AB}\\), es la suma del vector de nado y el vector de la corriente: \\(\\vec{S} + \\vec{V} = \\vec{AB}\\). Primero, calculamos el vector de desplazamiento \\(\\vec{AB}\\) desde el punto de inicio \\(A(3, 4))\\) hasta el punto final \\(B(-1, 0))\\): \\(\\vec{AB} = B - A = (-1 - 3, 0 - 4) = (-4, -4))\\). Ahora, despejamos \\(\\vec{S}\\) de la ecuación vectorial: \\(\\vec{S} = \\vec{AB} - \\vec{V}\\). Sustituyendo los valores, \\(\\vec{S} = (-4, -4) - (r, 0) = (-4 - r, -4 - 0) = (-4 - r, -4))\\).",
+    "hints": [
+      "¿Cómo se combinan los vectores de movimiento de un objeto y la fuerza externa (como la corriente) para obtener el movimiento resultante? ¿Cómo se calcula un vector desplazamiento entre dos puntos?",
+      "Define el vector de la corriente \\(\\vec{V}\\) y el vector de desplazamiento deseado \\(\\vec{AB}\\). La relación es \\(\\vec{\\text{nado}} + \\vec{\\text{corriente}} = \\vec{\\text{resultante}}\\\\). Despeja el vector de nado.",
+      "El vector \\(\\vec{AB}\\) es \\((-1-3, 0-4) = (-4, -4))\\). El vector de la corriente es \\((r, 0))\\). Si \\(\\vec{S} + (r, 0) = (-4, -4))\\), entonces \\(\\vec{S} = (-4, -4) - (r, 0))\\). Realiza la resta componente a componente."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "40",
+    "internalId": "q-1763089029417-0.9906382273137108",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1763089513595-coc55gba00s-Screenshot_20251114_000111.png",
+      "filename": "Screenshot_20251114_000111.png"
+    },
+    "id": "q-ai-cat-1763089029417-1-1"
+  },
+  {
+    "text": "Considera la función \\(f\\), definida por \\(f(t) = t^3 – 25t^2 + 150t + 3\\), con dominio el conjunto de los números reales. ¿Cuál de las siguientes opciones representa todos los valores de \\(t\\) para los que \\(f(t) = 3\\)?",
+    "options": [
+      {
+        "text": "0, 10 y 15"
+      },
+      {
+        "text": "0, -10 y -15"
+      },
+      {
+        "text": "3, -7 y -12"
+      },
+      {
+        "text": "0"
+      }
+    ],
+    "correct": 0,
+    "explanation": "Para encontrar los valores de \\(t\\) donde \\(f(t) = 3\\), planteamos la ecuación: \\(t^3 – 25t^2 + 150t + 3 = 3\\). Restando 3 a ambos lados, obtenemos \\(t^3 – 25t^2 + 150t = 0\\). Observamos que \\(t\\) es un factor común en todos los términos, por lo que podemos factorizarlo: \\(t(t^2 – 25t + 150) = 0\\). Esto nos da una solución inmediata: \\(t = 0\\). Para el segundo factor, resolvemos la ecuación cuadrática \\(t^2 – 25t + 150 = 0\\). Buscamos dos números que multiplicados den 150 y sumados den -25. Estos números son -10 y -15. Así, la ecuación se factoriza como \\((t - 10)(t - 15) = 0\\). Esto nos da las soluciones \\(t = 10\\) y \\(t = 15\\). Por lo tanto, todos los valores de \\(t\\) para los que \\(f(t) = 3\\) son 0, 10 y 15.",
+    "hints": [
+      "¿Cuál es el primer paso al resolver una ecuación polinómica igualada a un valor constante? ¿Qué técnica de álgebra se puede usar si todos los términos tienen un factor común?",
+      "Iguala la expresión a 0. Luego, busca un factor común en todos los términos. Después de factorizar, te quedará un producto igual a cero, que puedes resolver igualando cada factor a cero. Para el factor cuadrático, busca dos números que sumados den el coeficiente de \\(t\\) y multiplicados den el término constante.",
+      "La ecuación es \\(t^3 – 25t^2 + 150t = 0\\). Factoriza \\(t\\). Te quedará \\(t(t^2 - 25t + 150) = 0\\). Para \\(t^2 - 25t + 150 = 0\\), busca dos números \\(x_1, x_2\\) tales que \\(x_1 \\cdot x_2 = 150\\) y \\(x_1 + x_2 = -25\\)."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "31",
+    "internalId": "q-1763089029417-0.5605015447778616",
+    "id": "q-ai-cat-1763089029417-1-2"
+  },
+  {
+    "text": "Un naipe de 40 cartas tiene las siguientes características: * 10 cartas numeradas del 1 al 10, con el símbolo ♥ de color rojo. * 10 cartas numeradas del 1 al 10, con el símbolo ♦ de color rojo. * 10 cartas numeradas del 1 al 10, con el símbolo ♠ de color negro. * 10 cartas numeradas del 1 al 10, con el símbolo ♣ de color negro. Un juego consiste en que un jugador extrae una carta al azar y gana si la carta es un número primo y el símbolo es de color rojo. ¿Cuál es la probabilidad de que el jugador gane?",
+    "options": [
+      {
+        "text": "1/5"
+      },
+      {
+        "text": "1/4"
+      },
+      {
+        "text": "1/10"
+      },
+      {
+        "text": "3/20"
+      }
+    ],
+    "correct": 0,
+    "explanation": "El espacio muestral consta de \\(40\\) cartas totales. Para ganar, la carta debe ser un número primo Y de color rojo. Los números primos del 1 al 10 son: 2, 3, 5, 7 (4 números). Los palos de color rojo son ♥ y ♦ (2 palos). Por cada palo rojo, hay 4 números primos. Por lo tanto, los casos favorables son las cartas {2♥, 3♥, 5♥, 7♥} y {2♦, 3♦, 5♦, 7♦}, lo que suma \\(4 + 4 = 8\\) cartas. La probabilidad de ganar es \\(P(\\text{ganar}) = \\frac{\\text{Casos Favorables}}{\\text{Casos Totales}} = \\frac{8}{40}\\). Simplificando la fracción, \\(8/40 = 1/5\\).",
+    "hints": [
+      "¿Cómo se calcula la probabilidad de un evento? ¿Qué significa la condición 'Y' en probabilidad?",
+      "Primero, identifica el número total de cartas. Luego, enumera los números primos entre 1 y 10. Finalmente, cuenta cuántas cartas cumplen la doble condición de ser un número primo Y de un palo rojo.",
+      "Los números primos entre 1 y 10 son 2, 3, 5, 7. Los palos rojos son corazones y diamantes. ¿Cuántas cartas de corazones son primas? ¿Cuántas cartas de diamantes son primas? Suma estas cantidades y divide por el total de cartas."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "48",
+    "internalId": "q-1763089029417-0.8108389495709238",
+    "id": "q-ai-cat-1763089029417-2-0"
+  },
+  {
+    "text": "Considera dos sucesos independientes entre sí. El suceso A ocurre con probabilidad \\(0,6\\), mientras que la probabilidad de que ocurra simultáneamente con el suceso B es \\(0,3\\). ¿Cuál es la probabilidad de que ocurra el suceso B?",
+    "options": [
+      {
+        "text": "0,18"
+      },
+      {
+        "text": "0,30"
+      },
+      {
+        "text": "0,50"
+      },
+      {
+        "text": "0,90"
+      }
+    ],
+    "correct": 2,
+    "explanation": "La información clave es que los sucesos \\(A\\) y \\(B\\) son independientes. Para sucesos independientes, la probabilidad de que ocurran simultáneamente (intersección) es el producto de sus probabilidades individuales: \\(P(A \\cap B) = P(A) \\cdot P(B)\\). Se nos da \\(P(A) = 0,6\\) y \\(P(A \\cap B) = 0,3\\). Sustituyendo en la fórmula: \\(0,3 = 0,6 \\cdot P(B)\\). Para encontrar \\(P(B)\\), dividimos: \\(P(B) = 0,3 / 0,6 = 3 / 6 = 1 / 2 = 0,5\\).",
+    "hints": [
+      "¿Cuál es la regla fundamental de la probabilidad para eventos independientes que ocurren simultáneamente? ¿Qué significa que dos eventos sean independientes?",
+      "Escribe la fórmula de la probabilidad de la intersección de dos eventos independientes. Sustituye los valores conocidos en la fórmula y luego despeja la probabilidad desconocida.",
+      "La fórmula es \\(P(A \\cap B) = P(A) \\cdot P(B)\\). Tienes \\(P(A \\cap B) = 0,3\\) y \\(P(A) = 0,6\\). La ecuación a resolver es \\(0,3 = 0,6 \\cdot P(B)\\)."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "49",
+    "internalId": "q-1763089029417-0.0019032734806953",
+    "id": "q-ai-cat-1763089029417-2-1"
+  },
+  {
+    "text": "En una caja se tienen 17 bolitas, del mismo tipo, numeradas del 1 al 17. Si se extraen, sin reposición, 4 bolitas al azar, ¿cuál es la probabilidad de obtener 4 números impares?",
+    "options": [
+      {
+        "text": "\\((9/17)^4\\)"
+      },
+      {
+        "text": "\\((9/17)\\)"
+      },
+      {
+        "text": "\\(4 \\cdot (9/17)\\)"
+      },
+      {
+        "text": "\\(4 \\cdot (1/9)\\)"
+      },
+      {
+        "text": "9/170"
+      }
+    ],
+    "correct": 4,
+    "explanation": "Primero, identificamos el número de bolitas impares del 1 al 17: {1, 3, 5, 7, 9, 11, 13, 15, 17}, que son 9 bolitas impares. Se extraen 4 bolitas sin reposición. Calculamos la probabilidad de extraer un impar en cada paso: 1.ª bolita impar: \\(9/17\\). 2.ª bolita impar (quedan 8 impares de 16 totales): \\(8/16\\). 3.ª bolita impar (quedan 7 impares de 15 totales): \\(7/15\\). 4.ª bolita impar (quedan 6 impares de 14 totales): \\(6/14\\). La probabilidad total es el producto de estas probabilidades: \\(P(\\text{4 impares}) = \\frac{9}{17} \\cdot \\frac{8}{16} \\cdot \\frac{7}{15} \\cdot \\frac{6}{14}\\). Simplificando: \\(P(\\text{4 impares}) = \\frac{9}{17} \\cdot \\frac{1}{2} \\cdot \\frac{7}{15} \\cdot \\frac{3}{7} = \\frac{9 \\cdot 1 \\cdot 1 \\cdot 3}{17 \\cdot 2 \\cdot 15 \\cdot 1} = \\frac{27}{510}\\). Dividiendo numerador y denominador por 3: \\(P(\\text{4 impares}) = \\frac{9}{170}\\).",
+    "hints": [
+      "¿Cuántos números impares hay entre 1 y 17? ¿Cómo cambia el espacio muestral y el número de casos favorables en cada extracción cuando no hay reposición?",
+      "Calcula la probabilidad de que la primera bolita sea impar. Luego, ajusta el número total de bolitas y el número de bolitas impares para calcular la probabilidad de que la segunda sea impar, y así sucesivamente. Finalmente, multiplica todas las probabilidades.",
+      "Hay 9 números impares y 17 bolitas en total. La probabilidad de la primera es \\(9/17\\). La probabilidad de la segunda es \\(8/16\\). La probabilidad de la tercera es \\(7/15\\). La probabilidad de la cuarta es \\(6/14\\). Multiplica estas fracciones y simplifica."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "50",
+    "internalId": "q-1763089029417-0.07699635973501429",
+    "id": "q-ai-cat-1763089029417-2-2"
+  },
+  {
+    "text": "En un curso se rifan dos premios, para lo que se vendieron exactamente 30 números. El primer número extraído al azar se lleva el primer premio y el segundo número extraído al azar se lleva el segundo premio. Pedro compró dos números de la rifa. Si el sorteo es sin reposición, ¿cuál es la probabilidad de que Pedro gane los dos premios?",
+    "options": [
+      {
+        "text": "1/15"
+      },
+      {
+        "text": "1/435"
+      },
+      {
+        "text": "1/900"
+      },
+      {
+        "text": "1/450"
+      }
+    ],
+    "correct": 1,
+    "explanation": "Para que Pedro gane ambos premios, debe ganar el primer premio Y luego ganar el segundo premio. 1. Probabilidad de que Pedro gane el primer premio: Pedro tiene 2 números de un total de 30. \\(P(\\text{1º premio}) = 2/30\\). 2. Probabilidad de que Pedro gane el segundo premio, dado que ya ganó el primero: Si Pedro ganó el primer premio, uno de sus números ya fue extraído. Le queda 1 número. En la tómbola quedan \\(29\\) números en total. \\(P(\\text{2º premio | 1º premio}) = 1/29\\). La probabilidad de que gane los dos premios es el producto de estas probabilidades, ya que los eventos son secuenciales y sin reposición: \\(P(\\text{ambos}) = \\frac{2}{30} \\cdot \\frac{1}{29} = \\frac{2}{870}\\). Simplificando la fracción, \\(2/870 = 1/435\\).",
+    "hints": [
+      "¿Cómo se calcula la probabilidad de eventos consecutivos cuando las extracciones son sin reposición? ¿Cómo afecta el primer evento la probabilidad del segundo?",
+      "Calcula la probabilidad de que Pedro gane el primer premio. Luego, considera cómo ha cambiado el número total de boletos y el número de boletos de Pedro antes de calcular la probabilidad de que gane el segundo premio. Multiplica ambas probabilidades.",
+      "Pedro tiene 2 números de 30 para el primer premio. Si gana el primero, le queda 1 número y hay 29 números en total para el segundo premio. Calcula \\((2/30) \\times (1/29))\\) y simplifica el resultado."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "51",
+    "internalId": "q-1763089029417-0.8978127676276416",
+    "id": "q-ai-cat-1763089029417-2-3"
+  },
+  {
+    "text": "Los siguientes diagramas de cajón representan la distribución de las edades de dos grupos de personas, cada uno compuesto por 100 personas. Si se forma un nuevo grupo juntando ambos grupos, ¿cuál es la mediana, en años, de las edades del nuevo grupo?",
+    "options": [
+      {
+        "text": "28"
+      },
+      {
+        "text": "18"
+      },
+      {
+        "text": "10"
+      },
+      {
+        "text": "36"
+      }
+    ],
+    "correct": 2,
+    "explanation": "El nuevo grupo tiene un total de \\(N = 100 + 100 = 200\\) personas. La mediana de un conjunto de 200 datos ordenados es el valor entre la posición 100 y la posición 101. Observando los diagramas de cajón: El Grupo 1 tiene edades que van desde un mínimo de 2 años hasta un máximo de 10 años (el bigote superior). Todas las 100 personas del Grupo 1 tienen edades \\(\\leq 10\\). El Grupo 2 tiene edades que van desde un mínimo de 20 años hasta un máximo de 40 años. Todas las 100 personas del Grupo 2 tienen edades \\(\\geq 20\\). Si ordenamos las 200 edades de menor a mayor, las primeras 100 posiciones serán ocupadas por las edades del Grupo 1. La posición 100 corresponderá a la edad máxima del Grupo 1, que es 10 años. Las posiciones de la 101 en adelante serán ocupadas por las edades del Grupo 2. Dado que el máximo del Grupo 1 es 10 y el mínimo del Grupo 2 es 20, y la mediana del grupo combinado estaría entre la posición 100 y 101, en este caso, la pregunta busca la edad del dato en la posición 100, ya que los rangos no se superponen. Por lo tanto, la mediana se considera como el valor máximo del Grupo 1, que es 10 años.",
+    "hints": [
+      "¿Cómo se define la mediana para un conjunto de datos par? ¿Qué información nos dan los diagramas de cajón sobre el rango de edades de cada grupo?",
+      "Determina el número total de personas en el grupo combinado. Identifica las posiciones centrales para la mediana. Observa si los rangos de edad de los dos grupos se superponen o no.",
+      "El grupo combinado tiene 200 personas. La mediana está entre la posición 100 y la 101. El Grupo 1 (100 personas) tiene edades de 2 a 10 años. El Grupo 2 (100 personas) tiene edades de 20 a 40 años. ¿Qué edad correspondería al último dato del Grupo 1 en la secuencia ordenada?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "43",
+    "internalId": "q-1763089029417-0.5817896653765928",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1763089513596-irbdemwbzfo-Screenshot_20251114_000459.png",
+      "filename": "Screenshot_20251114_000459.png"
+    },
+    "id": "q-ai-cat-1763089029417-2-4"
+  },
+  {
+    "text": "Se define el coeficiente de variación \\(Cv\\) de un grupo de datos como \\(\\sigma/\\bar{x}\\) tal que \\(\\sigma\\) es la desviación estándar y \\(\\bar{x}\\) es el promedio del grupo de datos. ¿Cuál es el coeficiente de variación del grupo de datos formado por los números 2, 3 y 7?",
+    "options": [
+      {
+        "text": "\\(\\sqrt{14} / 4\\)"
+      },
+      {
+        "text": "14/4"
+      },
+      {
+        "text": "\\(\\sqrt{14} / (4\\sqrt{3})\\)"
+      },
+      {
+        "text": "14/12"
+      }
+    ],
+    "correct": 2,
+    "explanation": "Para calcular el coeficiente de variación, primero calculamos el promedio (\\(\\bar{x}\\)) y luego la desviación estándar (\\(\\sigma\\)). 1. Promedio (\\(\\bar{x}\\)): \\(\\bar{x} = (2 + 3 + 7) / 3 = 12 / 3 = 4\\). 2. Varianza (\\(\\sigma^2\\)): Es el promedio de las diferencias al cuadrado respecto al promedio. Las diferencias son \\((2-4)^2 = (-2)^2 = 4\\), \\((3-4)^2 = (-1)^2 = 1\\), \\((7-4)^2 = (3)^2 = 9\\). La suma de los cuadrados es \\(4 + 1 + 9 = 14\\). La varianza es \\(\\sigma^2 = 14 / 3\\). 3. Desviación estándar (\\(\\sigma\\)): Es la raíz cuadrada de la varianza. \\(\\sigma = \\sqrt{14/3} = \\sqrt{14} / \\sqrt{3}\\). 4. Coeficiente de variación (\\(Cv\\)): \\(Cv = \\sigma / \\bar{x} = (\\sqrt{14} / \\sqrt{3}) / 4 = \\sqrt{14} / (4\\sqrt{3})\\).",
+    "hints": [
+      "¿Cuáles son los tres pasos principales para calcular la desviación estándar? ¿Qué es el coeficiente de variación y cómo se calcula?",
+      "Primero, calcula el promedio (\\(\\bar{x}\\)) de los datos. Segundo, calcula la varianza (\\(\\sigma^2\\)) sumando los cuadrados de las diferencias entre cada dato y el promedio, y dividiendo por el número de datos. Tercero, calcula la desviación estándar (\\(\\sigma\\)) como la raíz cuadrada de la varianza. Finalmente, divide \\(\\sigma\\) por \\(\\bar{x}\\).",
+      "El promedio es \\((2+3+7)/3\\). Las desviaciones al cuadrado son \\((2-4)^2\\), \\((3-4)^2\\), \\((7-4)^2\\). La varianza es la suma de estas desviaciones al cuadrado dividida por 3. La desviación estándar es la raíz cuadrada de la varianza. Luego, divide la desviación estándar por el promedio."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "45",
+    "internalId": "q-1763089029417-0.234365767670472",
+    "id": "q-ai-cat-1763089029417-2-5"
+  },
+  {
+    "text": "En un torneo de tenis cada jugador juega con cada uno de los otros jugadores solo una vez. Si se realizan 28 partidos en total, ¿cuántos jugadores participaron en este torneo?",
+    "options": [
+      {
+        "text": "27"
+      },
+      {
+        "text": "15"
+      },
+      {
+        "text": "14"
+      },
+      {
+        "text": "8"
+      }
+    ],
+    "correct": 3,
+    "explanation": "El problema describe una situación en la que el orden no importa y los elementos no se repiten (un partido entre el jugador A y el jugador B es el mismo que entre B y A). Esto es un problema de combinatoria, específicamente combinaciones de \\(n\\) elementos tomados de 2 en 2, donde \\(n\\) es el número de jugadores. La fórmula para combinaciones es \\(C(n, k) = \\frac{n!}{k!(n-k)!}\\). Para \\(k=2\\), la fórmula se simplifica a \\(C(n, 2) = \\frac{n(n-1)}{2}\\). Se nos dice que el total de partidos es 28. Entonces, planteamos la ecuación: \\(\\frac{n(n-1)}{2} = 28\\). Multiplicando por 2: \\(n(n-1) = 56\\). Buscamos dos números enteros consecutivos cuyo producto sea 56. Estos números son 8 y 7. Por lo tanto, \\(n = 8\\) jugadores participaron en el torneo.",
+    "hints": [
+      "¿Qué tipo de cálculo combinatorio se utiliza cuando se eligen grupos de elementos sin importar el orden? ¿Cuál es la fórmula para combinaciones de \\(n\\) elementos tomados de 2 en 2?",
+      "Plantea la ecuación de combinaciones de \\(n\\) jugadores tomados de 2 en 2, igualándola al número total de partidos. Resuelve la ecuación resultante para \\(n\\).",
+      "La fórmula es \\(\\frac{n(n-1)}{2} = 28\\). Multiplica por 2 para obtener \\(n(n-1) = 56\\). Busca dos números enteros consecutivos cuyo producto sea 56."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "47",
+    "internalId": "q-1763089029417-0.22113907535777066",
+    "id": "q-ai-cat-1763089029417-2-6"
+  },
+  {
+    "text": "En una caja hay en total M bolitas azules y N bolitas blancas y en otra caja hay en total 3 bolitas azules y 5 bolitas blancas. Todas las bolitas de las cajas son del mismo tipo. Si se extrae al azar una bolita de cada caja, ¿cuál de las siguientes expresiones representa la probabilidad de que ambas sean azules?",
+    "options": [
+      {
+        "text": "\\((M+3)/(M+N+8) \\cdot (M+2)/(M+N+7)\\)"
+      },
+      {
+        "text": "\\((M+3)/(M+N+8) + (M+2)/(M+N+7)\\)"
+      },
+      {
+        "text": "\\(M/(M+N) + 3/8\\)"
+      },
+      {
+        "text": "\\(M/(M+N) \\cdot 3/8\\)"
+      }
+    ],
+    "correct": 3,
+    "explanation": "Se extrae una bolita de cada caja, lo que significa que los eventos son independientes. La probabilidad de que ambas sean azules es el producto de las probabilidades individuales de sacar una bolita azul de cada caja. Para la Caja 1: Hay \\(M\\) bolitas azules y un total de \\((M + N))\\) bolitas. La probabilidad de sacar una azul es \\(P(\\text{Azul}_1) = \\frac{M}{M + N}\\). Para la Caja 2: Hay 3 bolitas azules y un total de \\((3 + 5) = 8\\) bolitas. La probabilidad de sacar una azul es \\(P(\\text{Azul}_2) = \\frac{3}{8}\\). La probabilidad de que ambas sean azules es el producto de estas probabilidades: \\(P(\\text{ambas azules}) = P(\\text{Azul}_1) \\cdot P(\\text{Azul}_2) = \\frac{M}{M + N} \\cdot \\frac{3}{8}\\).",
+    "hints": [
+      "¿Qué se entiende por eventos independientes en probabilidad? ¿Cómo se calcula la probabilidad de que dos eventos independientes ocurran 'y' al mismo tiempo?",
+      "Calcula la probabilidad de sacar una bolita azul de la primera caja. Luego, calcula la probabilidad de sacar una bolita azul de la segunda caja. Como los eventos son independientes (sacar de cajas diferentes), multiplica estas dos probabilidades.",
+      "Para la Caja 1, la probabilidad de azul es \\(M\\) dividido por \\((M+N))\\). Para la Caja 2, la probabilidad de azul es 3 dividido por \\((3+5))\\). Multiplica estas dos fracciones."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "50",
+    "internalId": "q-1763089029417-0.9403260579140024",
+    "id": "q-ai-cat-1763089029417-2-7"
+  },
+  {
+    "text": "Se puede determinar la varianza de las edades de un grupo de 30 personas mayores de 15 años, si se conoce: (1) La varianza que tenían las edades del grupo hace 3 años. (2) El promedio y el rango de las edades del grupo.",
+    "options": [
+      {
+        "text": "(1) por sí sola"
+      },
+      {
+        "text": "(2) por sí sola"
+      },
+      {
+        "text": "Ambas juntas, (1) y (2)"
+      },
+      {
+        "text": "Cada una por sí sola, (1) ó (2)"
+      },
+      {
+        "text": "Se requiere información adicional"
+      }
+    ],
+    "correct": 0,
+    "explanation": "Para la afirmación (1): La varianza es una medida de dispersión que indica cuánto se desvían los datos de la media. Si a cada dato de un conjunto se le suma o resta una constante, la dispersión de los datos no cambia. En este caso, si las edades del grupo hace 3 años tenían una varianza, las edades actuales (que son las anteriores más 3 años) tendrán exactamente la misma varianza. El promedio cambiaría, pero las desviaciones \\((x_i - \\bar{x}))\\) no lo hacen, por lo que la varianza permanece igual. Por lo tanto, la afirmación (1) es suficiente. Para la afirmación (2): El promedio (\\(\\bar{x}\\)) y el rango (\\(\\text{Máx} - \\text{Mín}\\)) de un conjunto de datos no son suficientes para determinar la varianza. El rango solo da información sobre los valores extremos, pero no sobre la distribución interna de los datos. Diferentes conjuntos de datos pueden tener el mismo promedio y rango, pero varianzas muy distintas. Por ejemplo, dos grupos con la misma edad promedio y el mismo rango de edades pueden tener una distribución de edades muy concentrada alrededor del promedio (baja varianza) o muy dispersa (alta varianza). Por lo tanto, la afirmación (2) no es suficiente. La respuesta correcta es (1) por sí sola.",
+    "hints": [
+      "¿Cómo se calcula la varianza? ¿Qué le sucede a la varianza de un conjunto de datos si se suma o resta una misma constante a todos los datos?",
+      "Para la afirmación (1), considera la propiedad de la varianza bajo traslaciones. Si cada dato \\(x_i\\) se transforma a \\(x_i + c\\), ¿cómo cambia \\(\\sum (x_i - \\bar{x})^2\\)? Para la afirmación (2), piensa si el promedio y el rango te dan suficiente información sobre la dispersión de *todos* los datos.",
+      "Si las edades hace 3 años eran \\(e_i\\) y el promedio \\(\\bar{e}\\), la varianza era \\(\\sum (e_i - \\bar{e})^2 / N\\). Ahora las edades son \\((e_i + 3))\\) y el promedio es \\(\\bar{e} + 3\\). Las nuevas desviaciones son \\((e_i+3) - (\\bar{e}+3) = e_i - \\bar{e}\\). ¿Qué implica esto para la suma de cuadrados y la varianza?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "55",
+    "internalId": "q-1763089029417-0.7004507541687963",
+    "id": "q-ai-cat-1763089029417-2-8"
+  }
+];
+        const categories = [
+  {
+    "id": "ai-cat-1763089029417-0",
+    "title": "Eje: Geometría",
+    "description": "<p>Esta sección evalúa su comprensión de los conceptos geométricos fundamentales y su aplicación en la resolución de problemas. Se cubren temas como:</p><ul><li><strong>Área de figuras planas:</strong> Cálculo del área de triángulos (\\(A = \\frac{1}{2} \\cdot \\text{base} \\cdot \\text{altura}\\)) y hexágonos regulares (descomponiéndolos en 6 triángulos equiláteros, donde \\(A_{\\text{hexágono}} = 6 \\cdot \\frac{\\sqrt{3}}{4} L^2\\)).</li><li><strong>Homotecia:</strong> Transformación geométrica que escala una figura desde un centro. Aprenderá a identificar la razón de homotecia (\\(k\\)) y cómo afecta las coordenadas de los puntos. Una razón negativa indica inversión. La imagen de un punto \\((x,y)\\) con centro en el origen es \\((kx, ky)\\).</li><li><strong>Geometría Analítica:</strong> Cálculo de áreas de triángulos dados sus vértices, identificando si forman un triángulo rectángulo (lados paralelos a los ejes). Se utiliza la distancia entre puntos (\\( |x_2 - x_1| \\)) para determinar las longitudes.</li><li><strong>Teorema de Pitágoras:</strong> Aplicación de la fórmula \\(a^2 + b^2 = c^2\\) en contextos variados, como problemas de escaleras.</li><li><strong>Razones Trigonométricas:</strong> Uso de seno (\\(\\operatorname{sen}\\theta = \\text{Opuesto}/\\text{Hipotenusa}\\)), coseno (\\(\\cos\\theta = \\text{Adyacente}/\\text{Hipotenusa}\\)) y tangente (\\(\\tan\\theta = \\text{Opuesto}/\\text{Adyacente}\\)) en triángulos rectángulos para encontrar longitudes o ángulos. Es crucial identificar correctamente el cateto opuesto, adyacente y la hipotenusa respecto al ángulo de referencia.</li><li><strong>Unidades de Medida:</strong> Conversión de unidades (e.g., centímetros a metros) para asegurar la consistencia en los cálculos.</li><li><strong>Volumen de Prismas:</strong> Cálculo del volumen como el área de la base (sección transversal) por la altura (largo), con especial atención al cálculo de áreas compuestas o huecas.</li></ul><p>Recuerde siempre hacer un esquema y prestar atención a los detalles como los signos en las coordenadas y las condiciones de los problemas.</p>",
+    "summaryKey": "ai-cat-1763089029417-0",
+    "problem_ids": [
+      "q-ai-cat-1763089029417-0-0",
+      "q-ai-cat-1763089029417-0-1",
+      "q-ai-cat-1763089029417-0-2",
+      "q-ai-cat-1763089029417-0-3",
+      "q-ai-cat-1763089029417-0-4",
+      "q-ai-cat-1763089029417-0-5",
+      "q-ai-cat-1763089029417-0-6",
+      "q-ai-cat-1763089029417-0-7",
+      "q-ai-cat-1763089029417-0-8",
+      "q-ai-cat-1763089029417-0-9"
+    ]
+  },
+  {
+    "id": "ai-cat-1763089029417-1",
+    "title": "Eje: Álgebra y Funciones",
+    "description": "<p>Esta sección se centra en su habilidad para trabajar con vectores y resolver ecuaciones polinómicas, aplicando conceptos fundamentales del álgebra y las funciones.</p><ul><li><strong>Vectores en el Plano Cartesiano:</strong><br/><ul><li><strong>Identificación de Cuadrantes:</strong> Comprender la relación entre los signos de las componentes de un vector \\((x, y))\\) y el cuadrante en el que se encuentra (ej., segundo cuadrante: \\(x < 0\\), \\(y > 0\\)).</li><li><strong>Operaciones con Vectores:</strong> Suma, resta y multiplicación por un escalar. El vector desplazamiento de un punto \\(A(x_1, y_1))\\) a un punto \\(B(x_2, y_2))\\) se calcula como \\((x_2 - x_1, y_2 - y_1))\\).</li><li><strong>Aplicaciones:</strong> Resolver problemas de movimiento donde el desplazamiento resultante es la suma de vectores de esfuerzos individuales y fuerzas externas (como corrientes).</li></ul></li><li><strong>Ecuaciones Polinómicas:</strong><br/><ul><li><strong>Resolución por Factorización:</strong> Identificar y extraer factores comunes. Luego, aplicar la propiedad del producto cero para encontrar las soluciones.</li><li><strong>Factorización de Trinomios Cuadráticos:</strong> Resolver ecuaciones de la forma \\(ax^2 + bx + c = 0\\) buscando dos números que, al multiplicarse, den \\(c\\) y, al sumarse, den \\(b\\).</li></ul></li></ul><p>La clave es traducir la información del problema en expresiones algebraicas y aplicar las propiedades de los números reales y las operaciones vectoriales con precisión.</p>",
+    "summaryKey": "ai-cat-1763089029417-1",
+    "problem_ids": [
+      "q-ai-cat-1763089029417-1-0",
+      "q-ai-cat-1763089029417-1-1",
+      "q-ai-cat-1763089029417-1-2"
+    ]
+  },
+  {
+    "id": "ai-cat-1763089029417-2",
+    "title": "Eje: Probabilidad y Estadística",
+    "description": "<p>Esta sección evalúa su comprensión de conceptos clave en probabilidad y estadística, y su aplicación en la resolución de problemas.</p><ul><li><strong>Probabilidad Clásica:</strong> Cálculo de la probabilidad como el cociente entre el número de casos favorables y el número total de casos posibles (\\(P(E) = \\frac{\\text{Casos Favorables}}{\\text{Casos Totales}}\\\\)).</li><li><strong>Eventos Compuestos:</strong><br/><ul><li><strong>Condición \"Y\":</strong> Para eventos independientes o secuenciales, la probabilidad de que dos eventos ocurran simultáneamente es el producto de sus probabilidades (\\(P(A \\cap B) = P(A) \\cdot P(B)\\)).</li><li><strong>Extracciones Sin Reposición:</strong> Comprender cómo el espacio muestral y el número de casos favorables se reducen en cada extracción sucesiva, lo que lleva a probabilidades condicionales.</li></ul></li><li><strong>Medidas de Tendencia Central y Dispersión:</strong><br/><ul><li><strong>Mediana:</strong> Identificar la mediana en un conjunto de datos, especialmente en grupos combinados y a partir de diagramas de cajón.</li><li><strong>Varianza (\\(\\sigma^2\\)) y Desviación Estándar (\\(\\sigma\\)):</strong> Cálculo de estas medidas de dispersión. La varianza es el promedio de las desviaciones al cuadrado respecto al promedio. La desviación estándar es la raíz cuadrada de la varianza.</li><li><strong>Coeficiente de Variación (\\(Cv\\)):</strong> Definido como \\(\\sigma/\\bar{x}\\), donde \\(\\bar{x}\\) es el promedio.</li><li><strong>Propiedades de la Varianza:</strong> Comprender cómo sumar o restar una constante a todos los datos afecta (o no afecta) la varianza.</li></ul></li><li><strong>Combinatoria:</strong><br/><ul><li><strong>Combinaciones:</strong> Cálculo del número de maneras de elegir un grupo de \\(k\\) elementos de un total de \\(n\\) sin importar el orden (\\(C(n, k) = \\frac{n!}{k!(n-k)!}\\)). Esencial para problemas como torneos \"todos contra todos\".</li></ul></li></ul><p>La lectura cuidadosa de las condiciones del problema (ej., \"sin reposición\", \"independientes\", \"simultáneamente\") es fundamental para aplicar las fórmulas y conceptos correctos.</p>",
+    "summaryKey": "ai-cat-1763089029417-2",
+    "problem_ids": [
+      "q-ai-cat-1763089029417-2-0",
+      "q-ai-cat-1763089029417-2-1",
+      "q-ai-cat-1763089029417-2-2",
+      "q-ai-cat-1763089029417-2-3",
+      "q-ai-cat-1763089029417-2-4",
+      "q-ai-cat-1763089029417-2-5",
+      "q-ai-cat-1763089029417-2-6",
+      "q-ai-cat-1763089029417-2-7",
+      "q-ai-cat-1763089029417-2-8"
+    ]
+  }
+];
+
+        const problemsById = {};
+        allProblemsData.forEach(p => { problemsById[p.id] = p; });
+        
+        let currentQuizProblems = [];
+        let currentCategory = null;
+        let completedCategories = JSON.parse(localStorage.getItem('completedQuizCategories')) || {};
+        let currentProblemIndex = 0;
+        let score = 0;
+        
+        const categorySelectionScreen = document.getElementById('category-selection-screen');
+        const categoryListEl = document.getElementById('category-list');
+        const overallProgressContainer = document.getElementById('overall-progress-container');
+        const overallScoreEl = document.getElementById('overall-score');
+        const showFinalResultsBtn = document.getElementById('show-final-results-btn');
+        const quizWrapperEl = document.getElementById('quiz-wrapper');
+        const summaryContainerEl = document.getElementById('summary-container');
+        const summaryContinueBtn = document.getElementById('summary-continue-btn');
+        const quizContainerEl = document.getElementById('quiz-container');
+        const headerEl = document.getElementById('problem-header');
+        const questionEl = document.getElementById('question-container');
+        const graphEl = document.getElementById('graph-container');
+        const optionsEl = document.getElementById('options-container');
+        const hintsEl = document.getElementById('hints-container');
+        const feedbackEl = document.getElementById('feedback-container');
+        const nextButton = document.getElementById('next-button');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreCounterEl = document.getElementById('score-counter');
+        const finalScreenEl = document.getElementById('final-screen');
+        const backToMenuBtn = document.getElementById('back-to-menu-btn');
+
+        function renderCategoryScreen() {
+            categoryListEl.innerHTML = '';
+            let totalCompleted = 0;
+            let totalPossibleScore = 0;
+            let totalUserScore = 0;
+
+            categories.forEach(cat => {
+                const li = document.createElement('li');
+                li.className = 'category-item';
+                li.dataset.categoryId = cat.id;
+                
+                const catProgress = completedCategories[cat.id];
+                let progressHTML = '';
+                if(catProgress) {
+                    li.classList.add('completed');
+                    if (catProgress.total > 0) {
+                        progressHTML = `<div class="progress-info">Completado: ${catProgress.score}/${catProgress.total}</div>`;
+                    }
+                    totalCompleted++;
+                    totalUserScore += catProgress.score;
+                    totalPossibleScore += cat.problem_ids.length;
+                }
+
+                li.innerHTML = `<h3>${cat.title}</h3><p>${cat.description.replace(/<[^>]*>?/gm, '').substring(0, 100)}...</p>${progressHTML}`;
+                li.onclick = () => {
+                    if (!li.classList.contains('completed')) {
+                        startCategory(cat.id);
+                    }
+                };
+                categoryListEl.appendChild(li);
+            });
+
+            if (Object.keys(completedCategories).length > 0) {
+                overallProgressContainer.classList.remove('hidden');
+                overallScoreEl.textContent = `Puntaje total: ${totalUserScore} de ${totalPossibleScore} correctas. Secciones completadas: ${totalCompleted} de ${categories.length}.`;
+            } else {
+                 overallProgressContainer.classList.add('hidden');
+            }
+
+            if (totalCompleted === categories.length && categories.length > 0) {
+                showFinalResultsBtn.classList.remove('hidden');
+            } else {
+                showFinalResultsBtn.classList.add('hidden');
+            }
+
+            quizWrapperEl.classList.add('hidden');
+            categorySelectionScreen.classList.remove('hidden');
+        }
+
+        function startCategory(categoryId) {
+            currentCategory = categories.find(c => c.id === categoryId);
+            if (!currentCategory) return;
+            
+            categorySelectionScreen.classList.add('hidden');
+            quizWrapperEl.classList.remove('hidden');
+
+            currentQuizProblems = currentCategory.problem_ids.map(id => problemsById[id]);
+            currentProblemIndex = 0;
+            score = 0;
+            
+            showSummary(currentCategory.id);
+        }
+
+        function showSummary(summaryKey) {
+            const summary = summaries[summaryKey];
+            if (!summary) {
+                 summaryContinueBtn.onclick(); return;
+            }
+            
+            const summaryTitleEl = document.getElementById('summary-title');
+            const keyConceptsEl = document.getElementById('summary-key-concepts');
+            const tipsListEl = document.getElementById('summary-tips-list');
+    
+            summaryTitleEl.textContent = `Preparación para: ${summary.title}`;
+            keyConceptsEl.innerHTML = summary.key_concepts_html;
+            
+            tipsListEl.innerHTML = '';
+            summary.tips.forEach(tip => {
+                const li = document.createElement('li');
+                li.textContent = tip;
+                tipsListEl.appendChild(li);
+            });
+            
+            renderMath();
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.add('hidden');
+            summaryContainerEl.classList.remove('hidden');
+        }
+
+        summaryContinueBtn.onclick = () => {
+            summaryContainerEl.classList.add('hidden');
+            if (currentQuizProblems && currentQuizProblems.length > 0) {
+                quizContainerEl.classList.remove('hidden');
+                renderProblem(currentProblemIndex);
+            } else {
+                endOfCategory();
+            }
+        };
+        
+        function renderProblem(index) {
+            optionsEl.innerHTML = '';
+            hintsEl.innerHTML = '';
+            feedbackEl.style.display = 'none';
+            nextButton.classList.remove('visible');
+            graphEl.innerHTML = '';
+            optionsEl.className = '';
+
+            const problem = currentQuizProblems[index];
+            if (!problem) {
+                console.error("Could not find problem for index:", index, "in category:", currentCategory.title);
+                questionEl.innerHTML = "Error: No se pudo cargar la pregunta. Verifique que los datos sean correctos.";
+                return;
+            }
+
+            headerEl.textContent = `Pregunta ${index + 1} de ${currentQuizProblems.length}`;
+            questionEl.innerHTML = problem.text;
+            progressBar.style.width = `${((index) / currentQuizProblems.length) * 100}%`;
+            scoreCounterEl.textContent = `✅ Puntos: ${score}`;
+            
+            if (problem.diagram) {
+                graphEl.style.display = 'block';
+                graphEl.innerHTML = renderDiagram(problem.diagram);
+            } else {
+                graphEl.style.display = 'none';
+            }
+            
+            const optionsHaveDiagrams = problem.options.some(opt => opt.diagram);
+
+            if (optionsHaveDiagrams) {
+                 optionsEl.className = 'options-grid-with-graphs';
+                 problem.options.forEach((opt, i) => createOptionBlock(opt, i));
+            } else {
+                 problem.options.forEach((opt, i) => createOptionButton(opt, i));
+            }
+
+            if (problem.hints && problem.hints.length > 0) {
+                problem.hints.forEach((hint, i) => {
+                    const button = document.createElement('button');
+                    button.className = 'hint-button';
+                    button.textContent = `💡 Revelar Pista ${i + 1}`;
+                    button.dataset.hintIndex = i;
+                    if (i > 0) {
+                        button.disabled = true;
+                    }
+                    button.onclick = (e) => {
+                        const clickedButton = e.currentTarget;
+                        const hintContent = document.createElement('div');
+                        hintContent.className = 'hint-content';
+                        hintContent.innerHTML = hint;
+                        clickedButton.replaceWith(hintContent);
+                        
+                        const nextHintButton = hintsEl.querySelector('.hint-button');
+                        if (nextHintButton) {
+                            nextHintButton.disabled = false;
+                        }
+                        renderMath();
+                    };
+                    hintsEl.appendChild(button);
+                });
+            }
+
+            renderMath();
+        }
+        
+        function createOptionButton(option, index) {
+            const button = document.createElement('button');
+            button.className = 'option-button';
+            button.dataset.index = index;
+            button.innerHTML = `<span class="label">${String.fromCharCode(65 + index)})</span> <span class="value">${option.text || ''}</span>`;
+            button.onclick = handleOptionClick;
+            optionsEl.appendChild(button);
+        }
+        
+        function createOptionBlock(option, index) {
+            const optionBlock = document.createElement('div');
+            optionBlock.className = 'option-block-graph';
+            optionBlock.dataset.index = index;
+            optionBlock.onclick = handleOptionClick;
+            let diagramHTML = option.diagram ? `<div class="option-graph-canvas-container">${renderDiagram(option.diagram)}</div>` : '';
+            optionBlock.innerHTML = `<div class="label">${String.fromCharCode(65 + index)}) ${option.text || ''}</div> ${diagramHTML}`;
+            optionsEl.appendChild(optionBlock);
+        }
+
+        function handleOptionClick(event) {
+            const problem = currentQuizProblems[currentProblemIndex];
+            const selectedIndex = parseInt(event.currentTarget.dataset.index, 10);
+            const correctIndex = problem.correct;
+            
+            const correctButton = document.querySelector(`[data-index="${correctIndex}"]`);
+            if (correctButton) correctButton.classList.add('correct');
+            
+            let isAnswerCorrect = false;
+            const selectedButton = event.currentTarget;
+            if (selectedIndex === correctIndex) {
+                score++;
+                isAnswerCorrect = true;
+            } else {
+                selectedButton.classList.add('incorrect');
+            }
+            
+            scoreCounterEl.textContent = `✅ Puntos: ${score}`;
+            document.querySelectorAll('.option-button, .option-block-graph').forEach(btn => { btn.classList.add('disabled'); btn.onclick = null; });
+            progressBar.style.width = `${((currentProblemIndex + 1) / currentQuizProblems.length) * 100}%`;
+            
+            feedbackEl.className = isAnswerCorrect ? 'feedback-container correct' : 'feedback-container incorrect';
+            const feedbackTitle = isAnswerCorrect ? `<div id="feedback-title">${icons.check} Correcto</div>` : `<div id="feedback-title">${icons.x} Incorrecto</div>`;
+            feedbackEl.innerHTML = `${feedbackTitle}${problem.explanation}`;
+            
+            renderMath();
+            feedbackEl.style.display = 'block';
+            if (currentProblemIndex < currentQuizProblems.length - 1) { nextButton.textContent = 'Siguiente →'; } 
+            else { nextButton.textContent = 'Finalizar Sección'; }
+            nextButton.classList.add('visible');
+        }
+
+        nextButton.onclick = () => {
+            currentProblemIndex++;
+            if (currentProblemIndex < currentQuizProblems.length) {
+                renderProblem(currentProblemIndex);
+            } else {
+                endOfCategory();
+            }
+        };
+        
+        function endOfCategory() {
+            completedCategories[currentCategory.id] = {
+                score: score,
+                total: currentQuizProblems.length
+            };
+            localStorage.setItem('completedQuizCategories', JSON.stringify(completedCategories));
+            
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.remove('hidden');
+
+            const percentage = currentQuizProblems.length > 0 ? Math.round((score / currentQuizProblems.length) * 100) : 100;
+            document.getElementById('final-title').textContent = `Sección Completada: ${currentCategory.title}`;
+            document.getElementById('final-message').textContent = currentQuizProblems.length > 0 ? `¡Gran trabajo! Has completado esta sección.` : `¡Concepto explorado! Ahora puedes continuar con la siguiente sección.`;
+            document.getElementById('final-score').textContent = currentQuizProblems.length > 0 ? `${score} / ${currentQuizProblems.length}` : '✔';
+            const finalPercentageEl = document.getElementById('final-percentage');
+            if (currentQuizProblems.length > 0) {
+                finalPercentageEl.textContent = `(${percentage}%)`;
+                finalPercentageEl.style.color = percentage >= 60 ? 'var(--success-color)' : 'var(--danger-color)';
+            } else {
+                finalPercentageEl.textContent = '';
+            }
+            backToMenuBtn.textContent = 'Volver al Menú';
+            backToMenuBtn.onclick = () => {
+                finalScreenEl.classList.add('hidden');
+                renderCategoryScreen();
+            };
+        }
+        
+        showFinalResultsBtn.onclick = () => {
+            categorySelectionScreen.classList.add('hidden');
+            quizWrapperEl.classList.remove('hidden');
+
+            summaryContainerEl.classList.add('hidden');
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.remove('hidden');
+
+            let totalScore = 0;
+            let totalProblems = 0;
+            Object.values(completedCategories).forEach(cat => {
+                totalScore += cat.score;
+                if (cat.total > 0) {
+                    totalProblems += cat.total;
+                }
+            });
+
+            const percentage = totalProblems > 0 ? Math.round((totalScore / totalProblems) * 100) : 0;
+            document.getElementById('final-title').textContent = '¡Resumen Final del Desafío!';
+            document.getElementById('final-message').textContent = '¡Felicidades! Has completado todos los temas. Este es tu rendimiento general.';
+            document.getElementById('final-score').textContent = `${totalScore} / ${totalProblems}`;
+            const finalPercentageEl = document.getElementById('final-percentage');
+            finalPercentageEl.textContent = `(${percentage}%)`;
+            finalPercentageEl.style.color = percentage >= 60 ? 'var(--success-color)' : 'var(--danger-color)';
+            
+            backToMenuBtn.textContent = 'Reiniciar Desafío';
+            backToMenuBtn.onclick = () => {
+                localStorage.removeItem('completedQuizCategories');
+                window.location.reload();
+            };
+        };
+        
+        renderCategoryScreen();
+        renderMath();
+    });
+    </script>
+</body>
+</html>
+  
